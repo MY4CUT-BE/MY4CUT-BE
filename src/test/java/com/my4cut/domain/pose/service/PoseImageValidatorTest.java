@@ -16,13 +16,13 @@ class PoseImageValidatorTest {
     private final PoseImageValidator validator = new PoseImageValidator();
 
     @Test
-    void acceptsDecodableJpegPngAndValidWebpContainer() {
+    void acceptsDecodableJpegPngAndWebp() {
         assertThatCode(() -> validator.validate(file("pose.jpg", "image/jpeg", image("jpg"))))
                 .doesNotThrowAnyException();
         assertThatCode(() -> validator.validate(file("pose.png", "image/png", image("png"))))
                 .doesNotThrowAnyException();
         assertThatCode(() -> validator.validate(file("pose.webp", "image/webp",
-                minimalWebpContainer())))
+                webpImage())))
                 .doesNotThrowAnyException();
     }
 
@@ -65,14 +65,8 @@ class PoseImageValidatorTest {
         }
     }
 
-    private byte[] minimalWebpContainer() {
-        return new byte[]{
-                'R', 'I', 'F', 'F',
-                14, 0, 0, 0,
-                'W', 'E', 'B', 'P',
-                'V', 'P', '8', 'X',
-                2, 0, 0, 0,
-                0, 0
-        };
+    private byte[] webpImage() {
+        // 2x2 lossless WebP. A RIFF header alone is not a decodable image.
+        return java.util.Base64.getDecoder().decode("UklGRhoAAABXRUJQVlA4TA4AAAAvAUAAAAcQEf0PRET/Aw==");
     }
 }

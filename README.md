@@ -66,6 +66,12 @@
 - **Infra / Deployment**: AWS EC2, Docker, Docker Compose, Nginx, GitHub Actions CI/CD
 ---
 
+## 사진 썸네일 실행 및 배포
+
+- 로컬에서 썸네일을 생성하려면 실행 환경의 PATH에 `cwebp`가 필요합니다(macOS: `brew install webp`). 배포용 Docker 이미지에는 포함됩니다.
+- 운영 배포 전 `src/main/resources/sql/media_object_thumbnail_migration.sql`을 적용합니다.
+- 기존 사진과 변환할 수 없는 사진은 목록에서도 원본 URL을 반환합니다. 기존 사진을 일괄 변환하지는 않습니다.
+
 ## 사용 라이브러리
 - Spring Web : Android 앱과의 통신을 위한 REST API 구현에 사용
 - Spring Data JPA : 데이터베이스 CRUD 처리를 위한 ORM 라이브러리

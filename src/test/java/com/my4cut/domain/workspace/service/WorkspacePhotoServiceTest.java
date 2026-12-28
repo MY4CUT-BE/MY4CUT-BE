@@ -5,6 +5,7 @@ import com.my4cut.domain.image.service.ProfileImageUrlService;
 import com.my4cut.domain.media.entity.MediaComment;
 import com.my4cut.domain.media.entity.MediaFile;
 import com.my4cut.domain.media.entity.MediaObject;
+import com.my4cut.domain.media.entity.MediaObject;
 import com.my4cut.domain.media.enums.MediaObjectStatus;
 import com.my4cut.domain.media.enums.MediaType;
 import com.my4cut.domain.media.repository.MediaCommentRepository;
@@ -141,8 +142,8 @@ class WorkspacePhotoServiceTest {
     }
 
     @Test
-    @DisplayName("사진 목록 조회 성공: 사진별 댓글 수를 함께 반환한다")
-    void getPhotos_IncludesCommentCount() {
+    @DisplayName("사진 목록 조회 성공: 썸네일 URL과 사진별 댓글 수를 반환한다")
+    void getPhotos_IncludesThumbnailAndCommentCount() {
         // Arrange
         Long workspaceId = 1L;
         Long photoId = 10L;
@@ -151,6 +152,9 @@ class WorkspacePhotoServiceTest {
         Workspace workspace = createWorkspace(workspaceId, "워크스페이스", user);
         MediaFile photo = createMediaFile(user, workspace);
         ReflectionTestUtils.setField(photo, "id", photoId);
+        var mediaObject = MediaObject.builder().fileKey("url").build();
+        mediaObject.assignThumbnail("thumbnail.webp");
+        ReflectionTestUtils.setField(photo, "mediaObject", mediaObject);
         MediaCommentRepository.MediaCommentCount commentCount =
                 mock(MediaCommentRepository.MediaCommentCount.class);
 
@@ -176,6 +180,7 @@ class WorkspacePhotoServiceTest {
                 .extracting(WorkspacePhotoResponseDto::commentCount)
                 .isEqualTo(3L);
         verify(mediaCommentRepository).countByMediaFileIds(List.of(photoId));
+        verify(imageStorageService).generatePresignedGetUrl("thumbnail.webp");
     }
 
     @Test

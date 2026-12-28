@@ -37,6 +37,9 @@ public class MediaObject extends BaseEntity {
     @Column(name = "file_key", nullable = false)
     private String fileKey;
 
+    @Column(name = "thumbnail_file_key")
+    private String thumbnailFileKey;
+
     @Column(name = "file_size")
     private Long fileSize;
 
@@ -68,6 +71,11 @@ public class MediaObject extends BaseEntity {
         this.contentType = contentType;
         this.status = MediaObjectStatus.ACTIVE;
         this.deletedAt = null;
+        this.thumbnailFileKey = null;
+    }
+
+    public void assignThumbnail(String fileKey) {
+        this.thumbnailFileKey = fileKey;
     }
 
     public void markPendingDelete() {

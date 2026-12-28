@@ -34,7 +34,8 @@ public interface Day4CutRepository extends JpaRepository<Day4Cut, Long> {
      */
     @Query("SELECT d FROM Day4Cut d " +
             "LEFT JOIN FETCH d.images i " +
-            "LEFT JOIN FETCH i.mediaFile " +
+            "LEFT JOIN FETCH i.mediaFile m " +
+            "LEFT JOIN FETCH m.mediaObject " +
             "WHERE d.user = :user " +
             "AND YEAR(d.date) = :year " +
             "AND MONTH(d.date) = :month " +

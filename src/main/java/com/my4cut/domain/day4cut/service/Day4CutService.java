@@ -206,7 +206,7 @@ public class Day4CutService {
                             String thumbnailKey = day4Cut.getImages().stream()
                                     .filter(img -> Boolean.TRUE.equals(img.getIsThumbnail()))
                                     .findFirst()
-                                    .map(img -> img.getMediaFile().getFileUrl())
+                                    .map(img -> img.getMediaFile().previewFileKey())
                                     .orElse(null);
 
                             String thumbnailUrl = thumbnailKey == null

@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -24,6 +26,7 @@ public class MediaFileLifecycleService {
     private final MediaObjectRepository mediaObjectRepository;
     private final MediaFileRepository mediaFileRepository;
     private final ImageStorageService imageStorageService;
+    private final PhotoThumbnailService photoThumbnailService;
 
     @Transactional
     public MediaFile createMediaFile(User user, MultipartFile file, String directory, MediaType mediaType) {
@@ -55,7 +58,13 @@ public class MediaFileLifecycleService {
             MediaObject mediaObject = mediaObjectRepository
                     .findByOwnerIdAndSha256AndFileSize(user.getId(), hashedMedia.sha256(), hashedMedia.fileSize())
                     .map(existing -> {
-                        // 경합 상황에서 기존 row 가 있으면 해당 row 를 재활성화해 사용한다.
+                        if (existing.getStatus() == MediaObjectStatus.ACTIVE) {
+                            return existing;
+                        }
+                        String previousThumbnail = existing.getThumbnailFileKey();
+                        if (previousThumbnail != null && !imageStorageService.deleteIfExists(previousThumbnail)) {
+                            throw new IllegalStateException("Could not remove previous media thumbnail");
+                        }
                         existing.activate(
                                 hashedMedia.sha256(),
                                 uploadedFileKey,
@@ -73,6 +82,11 @@ public class MediaFileLifecycleService {
                             .status(MediaObjectStatus.ACTIVE)
                             .build());
 
+            if (!uploadedFileKey.equals(mediaObject.getFileKey())) {
+                cleanupUploadedFile(uploadedFileKey);
+                return mediaFileRepository.save(createBusinessMediaFile(user, mediaType, mediaObject));
+            }
+
             MediaObject savedMediaObject = saveMediaObjectWithRaceHandling(
                     user.getId(),
                     hashedMedia.sha256(),
@@ -81,6 +95,20 @@ public class MediaFileLifecycleService {
                     mediaObject
             );
 
+            if (mediaType == MediaType.PHOTO && uploadedFileKey.equals(savedMediaObject.getFileKey())) {
+                String thumbnailKey = photoThumbnailService.store(hashedMedia.bytes());
+                if (thumbnailKey != null) {
+                    savedMediaObject.assignThumbnail(thumbnailKey);
+                    TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                        @Override
+                        public void afterCompletion(int status) {
+                            if (status == STATUS_ROLLED_BACK) {
+                                cleanupUploadedFile(thumbnailKey);
+                            }
+                        }
+                    });
+                }
+            }
             return mediaFileRepository.save(createBusinessMediaFile(user, mediaType, savedMediaObject));
         } catch (RuntimeException e) {
             cleanupUploadedFile(uploadedFileKey);
@@ -117,6 +145,9 @@ public class MediaFileLifecycleService {
         mediaObjectRepository.saveAndFlush(lockedMediaObject);
 
         boolean deleted = imageStorageService.deleteIfExists(lockedMediaObject.getFileKey());
+        if (deleted && lockedMediaObject.getThumbnailFileKey() != null) {
+            deleted = imageStorageService.deleteIfExists(lockedMediaObject.getThumbnailFileKey());
+        }
         if (!deleted) {
             // 스토리지 삭제 실패 시 PENDING_DELETE 상태를 유지해 후속 정리가 가능하게 둔다.
             log.warn("Physical media delete failed. mediaObjectId={}, fileKey={}", lockedMediaObject.getId(), lockedMediaObject.getFileKey());

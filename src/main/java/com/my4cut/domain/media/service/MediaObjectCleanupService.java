@@ -38,6 +38,9 @@ public class MediaObjectCleanupService {
         }
 
         boolean deleted = imageStorageService.deleteIfExists(mediaObject.getFileKey());
+        if (deleted && mediaObject.getThumbnailFileKey() != null) {
+            deleted = imageStorageService.deleteIfExists(mediaObject.getThumbnailFileKey());
+        }
         if (!deleted) {
             log.warn("Pending delete retry failed. mediaObjectId={}, fileKey={}", mediaObject.getId(), mediaObject.getFileKey());
             return;

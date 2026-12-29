@@ -6,7 +6,6 @@ import com.my4cut.domain.user.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -21,10 +20,8 @@ import java.util.Optional;
  */
 @Repository
 public interface MediaFileRepository extends JpaRepository<MediaFile, Long> {
-    @EntityGraph(attributePaths = {"mediaObject", "uploader"})
     List<MediaFile> findAllByWorkspaceIdAndMediaType(Long workspaceId, MediaType mediaType, Sort sort);
 
-    @EntityGraph(attributePaths = "mediaObject")
     @Query("""
             select mediaFile from MediaFile mediaFile
             where mediaFile.uploader = :uploader

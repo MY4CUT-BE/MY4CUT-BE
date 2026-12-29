@@ -1,7 +1,6 @@
 package com.my4cut.domain.album.repository;
 
 import com.my4cut.domain.album.domain.Album;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,6 +18,5 @@ public interface AlbumRepository extends JpaRepository<Album, Long> {
      * @param ownerId 소유자의 고유 ID
      * @return 소유자의 앨범 리스트
      */
-    @EntityGraph(attributePaths = "mediaFiles.mediaObject")
     List<Album> findAllByOwnerId(Long ownerId);
 }

@@ -20,11 +20,6 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class MediaFile extends BaseEntity {
 
-    public String previewFileKey() {
-        String thumbnailKey = mediaObject == null ? null : mediaObject.getThumbnailFileKey();
-        return thumbnailKey == null ? fileUrl : thumbnailKey;
-    }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

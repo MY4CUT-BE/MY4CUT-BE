@@ -98,8 +98,7 @@ public class MediaService {
         return mediaFiles.getContent().stream()
                 .map(mediaFile -> MediaResDto.MediaListResDto.of(
                         mediaFile,
-                        imageStorageService.generatePresignedGetUrl(
-                                mediaFile.getMediaType() == MediaType.PHOTO ? mediaFile.previewFileKey() : mediaFile.getFileUrl())
+                        imageStorageService.generatePresignedGetUrl(mediaFile.getFileUrl())
                 ))
                 .toList();
     }

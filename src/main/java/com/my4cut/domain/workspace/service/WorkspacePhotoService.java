@@ -189,7 +189,7 @@ public class WorkspacePhotoService {
                 .map(photo -> new WorkspacePhotoResponseDto(
                         photo.getId(),
                         photo.getFileUrl(),
-                        imageStorageService.generatePresignedGetUrl(photo.previewFileKey()),
+                        imageStorageService.generatePresignedGetUrl(photo.getFileUrl()),
                         photo.getMediaType(),
                         photo.getTakenDate(),
                         photo.getIsFinal(),

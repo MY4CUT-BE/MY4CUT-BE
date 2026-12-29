@@ -72,9 +72,7 @@ public class MediaController {
 
     @Operation(
             summary = "내 미디어 목록 조회",
-            description = "현재 로그인한 사용자의 미디어 목록을 페이지 단위로 조회합니다. "
-                    + "사진의 viewUrl은 썸네일이 있으면 썸네일 URL을, 없으면 원본 URL을 반환합니다. "
-                    + "영상은 원본 URL을 반환합니다."
+            description = "현재 로그인한 사용자의 미디어 목록을 페이지 단위로 조회합니다."
     )
     @GetMapping
     public ApiResponse<List<MediaResDto.MediaListResDto>> getMyMediaList(

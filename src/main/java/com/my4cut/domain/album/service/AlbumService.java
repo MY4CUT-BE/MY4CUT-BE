@@ -193,9 +193,8 @@ public class AlbumService {
     }
 
     private AlbumResponseDto.Info mapToInfo(Album album) {
-        MediaFile cover = album.getMediaFiles().isEmpty() ? null : album.getMediaFiles().get(0);
-        String coverKey = cover == null ? null : cover.getFileUrl();
-        String coverUrl = imageStorageService.generatePresignedGetUrl(cover == null ? null : cover.previewFileKey());
+        String coverKey = album.getMediaFiles().isEmpty() ? null : album.getMediaFiles().get(0).getFileUrl();
+        String coverUrl = imageStorageService.generatePresignedGetUrl(coverKey);
         return new AlbumResponseDto.Info(
                 album.getId(),
                 album.getAlbumName(),
